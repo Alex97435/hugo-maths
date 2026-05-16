@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Défi d'Hugo - La Division Euclidienne</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+
+body {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+  padding: 20px;
+  color: #2d3748;
+}
+
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  overflow: hidden;
+}
+
+header {
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  color: white;
+  padding: 30px;
+  text-align: center;
+}
+
+header h1 { font-size: 2.2em; margin-bottom: 8px; }
+header p { opacity: 0.95; font-size: 1.1em; }
+
+.score-bar {
+  background: #f7fafc;
+  padding: 15px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid #e2e8f0;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.score-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.score-item .icon { font-size: 1.5em; }
+
+.tabs {
+  display: flex;
+  background: #f7fafc;
+  border-bottom: 2px solid #e2e8f0;
+  overflow-x: auto;
+}
+
+.tab {
+  flex: 1;
+  min-width: 140px;
+  padding: 15px 10px;
+  text-align: center;
+  cursor: pointer;
+  background: none;
+  border: none;
+  font-size: 1em;
+  font-weight: 600;
+  color: #718096;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s;
+}
+
+.tab:hover { background: #edf2f7; color: #4f46e5; }
+.tab.active { color: #4f46e5; border-bottom-color: #4f46e5; background: white; }
+
+.content { padding: 30px; min-height: 400px; }
+
+.section { display: none; }
+.section.active { display: block; animation: fadeIn 0.4s; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+h2 { color: #4f46e5; margin-bottom: 20px; font-size: 1.6em; }
+h3 { color: #6b46c1; margin: 20px 0 10px; font-size: 1.2em; }
+
+p { line-height: 1.7; margin-bottom: 15px; font-size: 1.05em; }
+
+.formula-box {
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  padding: 25px;
+  border-radius: 12px;
+  margin: 20px 0;
+  text-align: center;
+  border-left: 5px solid #f59e0b;
+}
+
+.formula {
+  font-size: 1.8em;
+  font-weight: bold;
+  color: #92400e;
+  font-family: 'Courier New', monospace;
+  letter-spacing: 2px;
+}
+
+.example-box {
+  background: #ecfdf5;
+  padding: 20px;
+  border-radius: 12px;
+  margin: 15px 0;
+  border-left: 5px solid #10b981;
+}
+
+.warning-box {
+  background: #fef2f2;
+  padding: 20px;
+  border-radius: 12px;
+  margin: 15px 0;
+  border-left: 5px solid #ef4444;
+}
+
+.tip-box {
+  background: #eff6ff;
+  padding: 20px;
+  border-radius: 12px;
+  margin: 15px 0;
+  border-left: 5px solid #3b82f6;
+}
+
+.cookies-visual {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: center;
+  margin: 20px 0;
+  padding: 20px;
+  background: #fffaf0;
+  border-radius: 12px;
+}
+
+.cookie {
+  width: 35px;
+  height: 35px;
+  background: radial-gradient(circle at 30% 30%, #c97f3a, #8b4513);
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 0.7em;
+  position: relative;
+  box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+}
+
+.cookie::after {
+  content: '•••';
+  position: absolute;
+  color: #3d1f08;
+  font-size: 0.8em;
+}
+
+.group {
+  border: 3px dashed #f59e0b;
+  padding: 10px;
+  border-radius: 10px;
+  display: inline-block;
+  margin: 5px;
+}
+
+.btn {
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 10px;
+  font-size: 1em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.1s;
+  margin: 5px;
+}
+
+.btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(79, 70, 229, 0.4); }
+.btn:active { transform: translateY(0); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.btn-success { background: linear-gradient(135deg, #10b981, #059669); }
+.btn-secondary { background: linear-gradient(135deg, #6b7280, #4b5563); }
+
+.exercise-card {
+  background: #f9fafb;
+  padding: 25px;
+  border-radius: 15px;
+  margin: 20px 0;
+  border: 2px solid #e5e7eb;
+}
+
+.exercise-title {
+  font-size: 1.3em;
+  color: #1f2937;
+  margin-bottom: 15px;
+  font-weight: 700;
+}
+
+.input-group {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 10px 0;
+  flex-wrap: wrap;
+}
+
+.input-group label {
+  font-weight: 600;
+  min-width: 100px;
+}
+
+.input-group input {
+  padding: 10px 15px;
+  border: 2px solid #cbd5e0;
+  border-radius: 8px;
+  font-size: 1.1em;
+  width: 100px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.input-group input:focus {
+  outline: none;
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+}
+
+.input-group input.correct {
+  border-color: #10b981;
+  background: #d1fae5;
+}
+
+.input-group input.incorrect {
+  border-color: #ef4444;
+  background: #fee2e2;
+}
+
+.feedback {
+  padding: 15px;
+  border-radius: 10px;
+  margin: 15px 0;
+  font-weight: 600;
+  display: none;
+}
+
+.feedback.show { display: block; animation: bounceIn 0.4s; }
+
+@keyframes bounceIn {
+  0% { transform: scale(0.8); opacity: 0; }
+  60% { transform: scale(1.05); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.feedback.success { background: #d1fae5; color: #065f46; border-left: 5px solid #10b981; }
+.feedback.error { background: #fee2e2; color: #991b1b; border-left: 5px solid #ef4444; }
+.feedback.hint { background: #dbeafe; color: #1e40af; border-left: 5px solid #3b82f6; }
+
+.level-selector {
+  display: flex;
+  gap: 10px;
+  margin: 20px 0;
+  flex-wrap: wrap;
+}
+
+.level-btn {
+  flex: 1;
+  min-width: 140px;
+  padding: 20px;
+  border-radius: 12px;
+  border: 3px solid #e5e7eb;
+  background: white;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+  font-weight: 600;
+}
+
+.level-btn:hover { border-color: #4f46e5; transform: translateY(-3px); }
+.level-btn.active { background: #4f46e5; color: white; border-color: #4f46e5; }
+
+.progress-bar {
+  background: #e5e7eb;
+  height: 12px;
+  border-radius: 6px;
+  overflow: hidden;
+  margin: 15px 0;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #10b981, #34d399);
+  transition: width 0.5s;
+  width: 0%;
+}
+
+.division-pose {
+  font-family: 'Courier New', monospace;
+  font-size: 1.5em;
+  background: #fffbeb;
+  padding: 20px;
+  border-radius: 10px;
+  display: inline-block;
+  margin: 15px 0;
+  border: 2px solid #fbbf24;
+}
+
+.badge {
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  color: white;
+  font-weight: 700;
+  margin: 5px;
+  font-size: 0.9em;
+  box-shadow: 0 4px 10px rgba(245, 158, 11, 0.3);
+}
+
+.stress-meter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px;
+  background: #f0fdf4;
+  border-radius: 10px;
+  margin: 20px 0;
+}
+
+.encouragement {
+  text-align: center;
+  font-size: 1.2em;
+  font-weight: 600;
+  color: #4f46e5;
+  margin: 20px 0;
+  padding: 15px;
+  background: #f0f4ff;
+  border-radius: 10px;
+}
+
+@media (max-width: 600px) {
+  header h1 { font-size: 1.5em; }
+  .content { padding: 15px; }
+  .formula { font-size: 1.3em; }
+  .tab { font-size: 0.85em; min-width: 100px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>🚀 Le Défi d'Hugo</h1>
+    <p>La division euclidienne, c'est facile quand on a la méthode !</p>
+  </header>
+
+  <div class="score-bar">
+    <div class="score-item">
+      <span class="icon">⭐</span>
+      <span>Points : <span id="score">0</span></span>
+    </div>
+    <div class="score-item">
+      <span class="icon">🏆</span>
+      <span>Niveau : <span id="niveau">Apprenti</span></span>
+    </div>
+    <div class="score-item">
+      <span class="icon">🎯</span>
+      <span>Réussis : <span id="reussis">0</span></span>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showSection('intro')">👋 Bienvenue</button>
+    <button class="tab" onclick="showSection('cours')">📘 Le cours</button>
+    <button class="tab" onclick="showSection('methode')">🛠️ La méthode</button>
+    <button class="tab" onclick="showSection('exos')">🎮 Entraînement</button>
+    <button class="tab" onclick="showSection('defi')">🏆 Défi final</button>
+  </div>
+
+  <div class="content">
+
+    <!-- INTRO -->
+    <div id="intro" class="section active">
+      <h2>Salut Hugo ! 👋</h2>
+      <p>Bienvenue dans ton entraînement <strong>spécial division euclidienne</strong> ! Ici, pas de note, pas de stress, pas de prof qui te regarde. Tu vas à ton rythme.</p>
+
+      <div class="tip-box">
+        <h3>🧘 Avant de commencer : la règle anti-stress</h3>
+        <p>👉 Si tu te trompes : <strong>c'est normal et c'est utile</strong>. Le cerveau apprend mieux quand il fait des erreurs.</p>
+        <p>👉 Tu peux relire le cours autant de fois que tu veux.</p>
+        <p>👉 Tu peux faire des pauses. Personne ne te chronomètre.</p>
+      </div>
+
+      <h3>Ce que tu vas apprendre :</h3>
+      <p>✅ Comprendre <strong>ce qu'est</strong> une division euclidienne (avec des biscuits 🍪).<br>
+      ✅ Connaître la <strong>formule magique</strong> qui résout tout.<br>
+      ✅ Savoir <strong>poser une division</strong> sans paniquer.<br>
+      ✅ T'entraîner sur 3 niveaux : <strong>Facile, Moyen, Champion</strong>.</p>
+
+      <div class="encouragement">💪 Prêt ? Clique sur "📘 Le cours" pour commencer !</div>
+    </div>
+
+    <!-- COURS -->
+    <div id="cours" class="section">
+      <h2>📘 La division euclidienne, c'est quoi ?</h2>
+
+      <p>Imagine : tu as <strong>17 biscuits 🍪</strong> et tu veux les partager entre <strong>5 copains</strong>. Combien chacun en a, et combien il en reste ?</p>
+
+      <div class="cookies-visual" id="cookies-visual">
+        <!-- Généré par JS -->
+      </div>
+
+      <p><strong>Réponse :</strong> Chacun a <strong>3 biscuits</strong>, et il en <strong>reste 2</strong> dans la boîte. ✅</p>
+
+      <h3>📝 Le vocabulaire à connaître par cœur</h3>
+      <p>Quand on écrit <strong>17 = 5 × 3 + 2</strong>, voici comment ça s'appelle :</p>
+
+      <div class="example-box">
+        🔵 <strong>17</strong> → c'est le <strong>dividende</strong> (le nombre qu'on partage)<br>
+        🟢 <strong>5</strong> → c'est le <strong>diviseur</strong> (le nombre de parts)<br>
+        🟡 <strong>3</strong> → c'est le <strong>quotient</strong> (combien chacun reçoit)<br>
+        🔴 <strong>2</strong> → c'est le <strong>reste</strong> (ce qui reste dans la boîte)
+      </div>
+
+      <div class="formula-box">
+        <div>La formule magique 🪄</div>
+        <div class="formula">a = b × q + r</div>
+        <div style="margin-top:10px; font-size:0.95em;">dividende = diviseur × quotient + reste</div>
+      </div>
+
+      <div class="warning-box">
+        <h3>⚠️ La règle en OR à ne jamais oublier</h3>
+        <p>Le <strong>reste doit toujours être plus petit que le diviseur</strong>.</p>
+        <p>👉 Si le reste est égal ou plus grand que le diviseur, c'est qu'on aurait pu donner encore une part à chaque copain ! On n'a pas fini la division.</p>
+        <p><strong>Exemple :</strong> 17 = 5 × 2 + 7 ❌ FAUX (7 est plus grand que 5)<br>
+        17 = 5 × 3 + 2 ✅ JUSTE (2 est plus petit que 5)</p>
+      </div>
+
+      <button class="btn" onclick="showSection('methode')">Suivant : la méthode pour poser une division →</button>
+    </div>
+
+    <!-- METHODE -->
+    <div id="methode" class="section">
+      <h2>🛠️ Comment poser une division (méthode pas à pas)</h2>
+
+      <p>On va apprendre à <strong>poser une division</strong> sur ton cahier, étape par étape. Exemple : <strong>147 ÷ 6</strong>.</p>
+
+      <div class="tip-box">
+        <h3>👶 Étape 1 : Pose la division</h3>
+        <pre style="font-family: 'Courier New', monospace; font-size: 1.3em; padding: 15px;">
+   147 │ 6
+       │
+       │
+        </pre>
+        <p>À gauche : le dividende (147). À droite : le diviseur (6).</p>
+      </div>
+
+      <div class="tip-box">
+        <h3>🤔 Étape 2 : Combien de fois 6 dans 14 ?</h3>
+        <p>Je ne regarde <strong>pas tout le nombre 147</strong> tout de suite. Je commence par les <strong>premiers chiffres</strong>.</p>
+        <p>Est-ce que 6 "tient" dans 1 ? Non, 1 est trop petit.<br>
+        Est-ce que 6 "tient" dans 14 ? OUI ! → <strong>6 × 2 = 12</strong> (12 ≤ 14 ✅)<br>
+        Et 6 × 3 = 18, c'est trop ! Donc on garde <strong>2</strong>.</p>
+        <pre style="font-family: 'Courier New', monospace; font-size: 1.3em; padding: 15px;">
+   147 │ 6
+   -12 │ 2
+   ─── │
+     2 │
+        </pre>
+        <p>On écrit 2 au quotient, et on calcule 14 − 12 = <strong>2</strong>.</p>
+      </div>
+
+      <div class="tip-box">
+        <h3>👇 Étape 3 : On descend le chiffre suivant</h3>
+        <p>On descend le 7 à côté du 2 → ça fait <strong>27</strong>.</p>
+        <pre style="font-family: 'Courier New', monospace; font-size: 1.3em; padding: 15px;">
+   147 │ 6
+   -12 │ 2_
+   ─── │
+    27 │
+        </pre>
+      </div>
+
+      <div class="tip-box">
+        <h3>🔁 Étape 4 : On recommence ! Combien de fois 6 dans 27 ?</h3>
+        <p>6 × 4 = 24 ✅ (24 ≤ 27)<br>
+        6 × 5 = 30 ❌ (trop !)<br>
+        Donc on garde <strong>4</strong>.</p>
+        <pre style="font-family: 'Courier New', monospace; font-size: 1.3em; padding: 15px;">
+   147 │ 6
+   -12 │ 24
+   ─── │
+    27 │
+   -24 │
+   ─── │
+     3 │
+        </pre>
+      </div>
+
+      <div class="example-box">
+        <h3>🎉 Résultat</h3>
+        <p><strong>Quotient = 24</strong> et <strong>Reste = 3</strong></p>
+        <p>Vérification : 6 × 24 + 3 = 144 + 3 = <strong>147</strong> ✅</p>
+        <p>Et 3 &lt; 6 → la règle en or est respectée ✅</p>
+      </div>
+
+      <div class="encouragement">
+        💡 Astuce anti-stress : <strong>récite tes tables de 1 à 9</strong> avant chaque division. Ça aide énormément !
+      </div>
+
+      <button class="btn" onclick="showSection('exos')">Suivant : on s'entraîne ! →</button>
+    </div>
+
+    <!-- EXOS -->
+    <div id="exos" class="section">
+      <h2>🎮 Entraînement (à ton rythme)</h2>
+      <p>Choisis ton niveau. Tu peux changer quand tu veux.</p>
+
+      <div class="level-selector">
+        <button class="level-btn active" onclick="setLevel('facile')" id="lvl-facile">
+          😊 Facile<br><small>Diviseurs ≤ 5</small>
+        </button>
+        <button class="level-btn" onclick="setLevel('moyen')" id="lvl-moyen">
+          🔥 Moyen<br><small>Nombres à 2 chiffres</small>
+        </button>
+        <button class="level-btn" onclick="setLevel('champion')" id="lvl-champion">
+          🏆 Champion<br><small>Nombres à 3 chiffres</small>
+        </button>
+      </div>
+
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+
+      <div class="exercise-card" id="exercise-card">
+        <div class="exercise-title" id="exercise-title">Clique sur "Nouvel exercice" pour commencer</div>
+        <div id="exercise-content"></div>
+        <div class="feedback" id="feedback"></div>
+        <div style="margin-top: 20px;">
+          <button class="btn btn-success" onclick="newExercise()">🎲 Nouvel exercice</button>
+          <button class="btn btn-secondary" onclick="showHint()">💡 Indice</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEFI -->
+    <div id="defi" class="section">
+      <h2>🏆 Le défi final : 5 divisions à la suite !</h2>
+      <p>Quand tu te sens prêt, lance le défi. Pas de chrono, juste 5 divisions à enchaîner pour gagner ton <strong>badge "Maître de la Division"</strong>.</p>
+
+      <div id="defi-status" style="margin: 20px 0;">
+        <p>État du défi : <strong id="defi-progress">Pas encore commencé</strong></p>
+        <div class="progress-bar"><div class="progress-fill" id="defi-fill"></div></div>
+      </div>
+
+      <div class="exercise-card" id="defi-card" style="display:none;">
+        <div class="exercise-title" id="defi-title"></div>
+        <div id="defi-content"></div>
+        <div class="feedback" id="defi-feedback"></div>
+      </div>
+
+      <button class="btn" id="defi-start-btn" onclick="startDefi()">🚀 Lancer le défi</button>
+
+      <div id="badges-zone" style="margin-top: 30px;">
+        <h3>🎖️ Mes badges</h3>
+        <div id="badges-list">
+          <em style="color: #9ca3af;">Tes badges apparaîtront ici quand tu gagneras des défis.</em>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ============ ÉTAT GLOBAL ============
+let score = 0;
+let reussis = 0;
+let currentLevel = 'facile';
+let currentExercise = null;
+let progress = 0;
+let defiActive = false;
+let defiCount = 0;
+let badges = [];
+
+// ============ NAVIGATION ============
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ============ BISCUITS VISUELS ============
+function renderCookies() {
+  const container = document.getElementById('cookies-visual');
+  let html = '';
+  // 3 groupes de 5 (sauf qu'on partage 17 entre 5)
+  // En fait on montre 5 groupes de 3 + 2 qui restent
+  for (let g = 0; g < 5; g++) {
+    html += '<div class="group">';
+    for (let i = 0; i < 3; i++) {
+      html += '<span class="cookie"></span>';
+    }
+    html += '<div style="font-size:0.8em; color:#92400e; margin-top:5px;">Copain ' + (g+1) + '</div>';
+    html += '</div>';
+  }
+  html += '<div class="group" style="border-color:#ef4444;">';
+  html += '<span class="cookie"></span><span class="cookie"></span>';
+  html += '<div style="font-size:0.8em; color:#991b1b; margin-top:5px;">Reste 🍪🍪</div>';
+  html += '</div>';
+  container.innerHTML = html;
+}
+renderCookies();
+
+// ============ NIVEAUX ============
+function setLevel(level) {
+  currentLevel = level;
+  document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('lvl-' + level).classList.add('active');
+}
+
+// ============ GÉNÉRATION D'EXERCICES ============
+function genExercise(level) {
+  let diviseur, dividende;
+  if (level === 'facile') {
+    diviseur = Math.floor(Math.random() * 4) + 2; // 2 à 5
+    dividende = Math.floor(Math.random() * 30) + 10; // 10 à 40
+  } else if (level === 'moyen') {
+    diviseur = Math.floor(Math.random() * 8) + 2; // 2 à 9
+    dividende = Math.floor(Math.random() * 80) + 20; // 20 à 100
+  } else {
+    diviseur = Math.floor(Math.random() * 14) + 3; // 3 à 16
+    dividende = Math.floor(Math.random() * 700) + 100; // 100 à 800
+  }
+  const quotient = Math.floor(dividende / diviseur);
+  const reste = dividende % diviseur;
+  return { dividende, diviseur, quotient, reste };
+}
+
+// ============ AFFICHAGE EXERCICE ============
+function newExercise() {
+  currentExercise = genExercise(currentLevel);
+  const { dividende, diviseur } = currentExercise;
+
+  document.getElementById('exercise-title').textContent =
+    `🎯 Calcule : ${dividende} ÷ ${diviseur}`;
+
+  document.getElementById('exercise-content').innerHTML = `
+    <p>Trouve le <strong>quotient</strong> et le <strong>reste</strong> de cette division.</p>
+    <div class="input-group">
+      <label>Quotient (q) :</label>
+      <input type="number" id="input-quotient" placeholder="?">
+    </div>
+    <div class="input-group">
+      <label>Reste (r) :</label>
+      <input type="number" id="input-reste" placeholder="?">
+    </div>
+    <button class="btn" onclick="checkAnswer()">✅ Vérifier ma réponse</button>
+    <p style="margin-top:15px; font-size:0.9em; color:#6b7280;">
+      💭 Rappel : <code>${dividende} = ${diviseur} × q + r</code> avec <code>r &lt; ${diviseur}</code>
+    </p>
+  `;
+
+  document.getElementById('feedback').classList.remove('show');
+}
+
+function checkAnswer() {
+  const q = parseInt(document.getElementById('input-quotient').value);
+  const r = parseInt(document.getElementById('input-reste').value);
+  const fb = document.getElementById('feedback');
+  const inputQ = document.getElementById('input-quotient');
+  const inputR = document.getElementById('input-reste');
+
+  if (isNaN(q) || isNaN(r)) {
+    fb.className = 'feedback show hint';
+    fb.innerHTML = '🤔 Remplis les deux cases avant de vérifier !';
+    return;
+  }
+
+  const ex = currentExercise;
+  const quotientOk = q === ex.quotient;
+  const resteOk = r === ex.reste;
+
+  inputQ.className = quotientOk ? 'correct' : 'incorrect';
+  inputR.className = resteOk ? 'correct' : 'incorrect';
+
+  if (quotientOk && resteOk) {
+    fb.className = 'feedback show success';
+    const msgs = [
+      '🎉 Parfait Hugo ! Tu déchires !',
+      '🌟 Super ! Tu as trouvé tout juste !',
+      '🚀 Bien joué ! Continue comme ça !',
+      '💪 Excellent ! Tu maîtrises !',
+      '🏆 Bravo ! Tu es sur la bonne voie !'
+    ];
+    fb.innerHTML = msgs[Math.floor(Math.random() * msgs.length)] +
+      `<br><small>Vérif : ${ex.diviseur} × ${ex.quotient} + ${ex.reste} = ${ex.dividende} ✅</small>`;
+    score += currentLevel === 'facile' ? 10 : currentLevel === 'moyen' ? 20 : 30;
+    reussis++;
+    progress = Math.min(100, progress + 10);
+    updateScore();
+  } else {
+    fb.className = 'feedback show error';
+    let msg = '🤗 Pas grave, on regarde ensemble :<br>';
+    if (!quotientOk) {
+      msg += `• Le quotient n'est pas ${q}. Indice : combien de fois ${ex.diviseur} entre dans ${ex.dividende} ?<br>`;
+    }
+    if (!resteOk) {
+      msg += `• Le reste n'est pas ${r}. Souviens-toi : reste = dividende − (diviseur × quotient).<br>`;
+      if (r >= ex.diviseur) {
+        msg += `• ⚠️ Attention : ton reste (${r}) est plus grand ou égal au diviseur (${ex.diviseur}) ! C'est interdit.<br>`;
+      }
+    }
+    msg += `<br>👉 La bonne réponse : <strong>q = ${ex.quotient}, r = ${ex.reste}</strong>`;
+    fb.innerHTML = msg;
+  }
+}
+
+function showHint() {
+  if (!currentExercise) {
+    alert('Lance d\'abord un exercice !');
+    return;
+  }
+  const ex = currentExercise;
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback show hint';
+  fb.innerHTML = `
+    💡 <strong>Indice :</strong><br>
+    1️⃣ Cherche le plus grand multiple de ${ex.diviseur} qui est ≤ ${ex.dividende}.<br>
+    2️⃣ Le quotient, c'est combien de fois ${ex.diviseur} rentre dedans.<br>
+    3️⃣ Le reste, c'est ce qui dépasse.<br>
+    <br>
+    Exemple de raisonnement : ${ex.diviseur} × 1 = ${ex.diviseur}, ${ex.diviseur} × 2 = ${ex.diviseur*2}, ...
+  `;
+}
+
+// ============ SCORE & BADGES ============
+function updateScore() {
+  document.getElementById('score').textContent = score;
+  document.getElementById('reussis').textContent = reussis;
+  document.getElementById('progress-fill').style.width = progress + '%';
+
+  let niveau = 'Apprenti';
+  if (reussis >= 20) niveau = 'Maître';
+  else if (reussis >= 10) niveau = 'Expert';
+  else if (reussis >= 5) niveau = 'Pro';
+  document.getElementById('niveau').textContent = niveau;
+}
+
+// ============ DEFI ============
+function startDefi() {
+  defiActive = true;
+  defiCount = 0;
+  document.getElementById('defi-start-btn').style.display = 'none';
+  document.getElementById('defi-card').style.display = 'block';
+  nextDefi();
+}
+
+function nextDefi() {
+  if (defiCount >= 5) {
+    finishDefi();
+    return;
+  }
+  defiCount++;
+  document.getElementById('defi-progress').textContent = `Question ${defiCount}/5`;
+  document.getElementById('defi-fill').style.width = (defiCount * 20) + '%';
+
+  const ex = genExercise('moyen');
+  currentExercise = ex;
+  document.getElementById('defi-title').textContent = `Question ${defiCount}/5 : ${ex.dividende} ÷ ${ex.diviseur}`;
+  document.getElementById('defi-content').innerHTML = `
+    <div class="input-group">
+      <label>Quotient :</label>
+      <input type="number" id="defi-q" placeholder="?">
+    </div>
+    <div class="input-group">
+      <label>Reste :</label>
+      <input type="number" id="defi-r" placeholder="?">
+    </div>
+    <button class="btn" onclick="checkDefi()">✅ Valider</button>
+  `;
+  document.getElementById('defi-feedback').classList.remove('show');
+}
+
+function checkDefi() {
+  const q = parseInt(document.getElementById('defi-q').value);
+  const r = parseInt(document.getElementById('defi-r').value);
+  const ex = currentExercise;
+  const fb = document.getElementById('defi-feedback');
+
+  if (q === ex.quotient && r === ex.reste) {
+    fb.className = 'feedback show success';
+    fb.innerHTML = '🎉 Juste ! Question suivante dans 2 secondes...';
+    score += 25;
+    updateScore();
+    setTimeout(nextDefi, 2000);
+  } else {
+    fb.className = 'feedback show error';
+    fb.innerHTML = `🤗 La bonne réponse était : q=${ex.quotient}, r=${ex.reste}. On continue !<br>Question suivante dans 3 secondes...`;
+    setTimeout(nextDefi, 3000);
+  }
+}
+
+function finishDefi() {
+  defiActive = false;
+  document.getElementById('defi-card').style.display = 'none';
+  document.getElementById('defi-progress').textContent = '🏆 Défi terminé !';
+  document.getElementById('defi-start-btn').style.display = 'inline-block';
+  document.getElementById('defi-start-btn').textContent = '🔄 Recommencer le défi';
+
+  // Badge
+  const badgeName = '🏅 Maître de la Division #' + (badges.length + 1);
+  badges.push(badgeName);
+  renderBadges();
+
+  alert('🎉 BRAVO HUGO ! Tu as terminé le défi ! Tu gagnes un badge ! 🏆');
+}
+
+function renderBadges() {
+  const list = document.getElementById('badges-list');
+  if (badges.length === 0) {
+    list.innerHTML = '<em style="color: #9ca3af;">Tes badges apparaîtront ici quand tu gagneras des défis.</em>';
+  } else {
+    list.innerHTML = badges.map(b => `<span class="badge">${b}</span>`).join('');
+  }
+}
+
+// Init
+updateScore();
+</script>
+
+</body>
+</html>
